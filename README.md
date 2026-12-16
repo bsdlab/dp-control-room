@@ -151,11 +151,16 @@ Section `[macros.start_streaming.cmds]`
 
 ## The GUI
 
+You find the GUI on your local host at port `8050` after starting the control room - see [running](#running). It is refreshed every 3 seconds.
+
+_Note_ - the sketch below still shows the previous layout.
+
 ![Control Room](./assets/sketch_gui.svg)
 
-1. You find the GUI on your local host at port `8050` after starting the control room - see [running](#running).
-2. An overview of [LSL](https://labstreaminglayer.org/#/) streams currently visible on the network. The overview is refreshed every 3 seconds.
-3. The lasts lines of the log file located at `./dareplane_cr_all.log`. This is updated every 3 seconds.
-4. Indicators for the status of the servers of individual modules. Once a secondevery server of the spawned modules (here it is 3 of them, (1) dareplane_mockup_streamer, (2) dareplane_spoc_decoding and (3) dareplane_bollinger_control) is pinged with a short query to see if it is running. On hover over the squares you will get additional meta information.
-5. Macros as specified in the config - see [macros](#macros). The text fields are used to specify json payloads to be send along with the commands within a macro. The colored background appears once you start editing and is green if the input is valid json and red otherwise.
-6. Individual exposed primary commands to control single modules individually. These are used for debugging and for any other interaction which would just involve a single command.
+- **Top bar** - the loaded config file and a summary of how many modules are up. Clicking the summary opens a dropdown with the details of each module: its status, address and how it is launched. A module is up if its server replies to the `UP` command.
+- **Log** (left) - the last 100 lines of `./dareplane_cr_all.log`, newest at the bottom. The lines can be filtered by level and by text.
+- **LSL streams** (below the log) - the [LSL](https://labstreaminglayer.org/#/) streams currently visible on the network, with their type, channel count, sampling rate, format and host.
+- **Macros** (right) - as specified in the config - see [macros](#macros). The text field below each macro holds the json payload sent along with its commands.
+- **Module commands** (below the macros) - the primary commands each module exposes, to control single modules individually. These are used for debugging and for any other interaction which would just involve a single command.
+
+The payload text fields can be resized vertically by dragging their lower right corner. Their border turns green while the input is valid json and red otherwise.

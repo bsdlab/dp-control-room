@@ -126,7 +126,9 @@ def run_control_room(setup_cfg_path: str = SETUP_CFG_PATH):
         cbb_th.start()
 
         # Create the dash app
-        app = build_app(connections, macros=cfg.get("macros", None))
+        app = build_app(
+            connections, macros=cfg.get("macros", None), cfg_path=setup_cfg_path
+        )
 
         logger.info("Serving control room on port 8050")
         server = create_server(app.server, port=8050)

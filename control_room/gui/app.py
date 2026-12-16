@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from dash import Dash
 
 from control_room.gui.callbacks import add_callbacks
@@ -5,7 +7,11 @@ from control_room.gui.layout import get_layout
 from control_room.utils.modules import ControlRoomModuleConnection
 
 
-def build_app(modules: list[ControlRoomModuleConnection], macros: dict | None) -> Dash:
+def build_app(
+    modules: list[ControlRoomModuleConnection],
+    macros: dict | None,
+    cfg_path: str | Path | None = None,
+) -> Dash:
     """
     Build and configure a Dash web application for the control room.
 
@@ -20,14 +26,17 @@ def build_app(modules: list[ControlRoomModuleConnection], macros: dict | None) -
     macros : dict | None
         A dictionary containing macro definitions to be used in the application.
         If None, no macros are used.
+    cfg_path : str | Path | None
+        Path of the loaded config file, shown in the top bar if given.
 
     Returns
     -------
     Dash
         The configured Dash application.
     """
-    app = Dash(__name__, external_stylesheets=["assets/styles.css"])
-    app.layout = get_layout(modules, macros=macros)
+    # assets/style.css is picked up automatically by Dash
+    app = Dash(__name__, title="Dareplane Control Room")
+    app.layout = get_layout(modules, macros=macros, cfg_path=cfg_path)
 
     # attach callbacks
     app = add_callbacks(app, modules=modules, macros=macros)

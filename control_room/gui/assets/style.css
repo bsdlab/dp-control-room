@@ -1,274 +1,634 @@
+/* Dareplane control room - dark console theme
+ *
+ * No web fonts are loaded, as lab PCs are often offline. Inter and
+ * JetBrains Mono are used if installed, otherwise the system fonts.
+ */
 :root {
-  --dark_gray: #333333;
-  --light_gray: #555555;
-  --lighter_gray: #888888;
-  --dark_green: #133813;
-  --light_blue: #5999ff;
-  --dark_blue: #19398f;
-  --valid_json: #aaffaa;
-  --invalid_json: #ffaaaa;
-  --bg_primary: #111122;
-  --bg_tile: #333344;
-  --header_color: #2af985;
-  --filter_header_color: invert(71%) sepia(34%) saturate(891%) hue-rotate(90deg)
-    brightness(103%) contrast(100%);
-  --module_not_ready: #ffaaaa;
-  --module_ready: #aaffaa;
-  --log_debug: #eee;
-  --log_info: #aaffaa;
-  --log_warn: #ffcc88;
-  --log_error: #ff8888;
+  --bg: #0e1014;
+  --bg_bar: #12151b;
+  --surface: #161920;
+  --surface_inset: #12151b;
+  --surface_raised: #1d212b;
+  --field: #0e1014;
+  --log_bg: #0b0d11;
+  --border: #232733;
+  --border_strong: #2e3442;
+  --text: #e6e8ec;
+  --text_soft: #c9ced8;
+  --text_muted: #9aa3b2;
+  --text_faint: #8b93a1;
+  --accent: #2563eb;
+  --accent_hover: #1d4ed8;
+  --brand: #3ddc97;
+  --up: #3ddc97;
+  --down: #f87171;
+  --partial: #fbbf24;
+  --log_debug: #8b93a1;
+  --log_info: #3ddc97;
+  --log_warn: #fbbf24;
+  --log_error: #f87171;
+  --filter_brand: invert(77%) sepia(31%) saturate(737%) hue-rotate(95deg)
+    brightness(95%) contrast(91%);
+  --font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font_mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace,
+    SFMono-Regular, Menlo, monospace;
+  --radius: 12px;
+  --radius_s: 8px;
 }
 
-@import url(https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css);
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  background-color: var(--bg_primary);
-}
-
-#header_row {
-  display: flex;
-}
-
-.header_icon {
-  filter: var(--filter_header_color);
+  background-color: var(--bg);
 }
 
 #control_room_app {
-  /* font-family: 'Fira Code', sans-serif; */
-  font-family: sans-serif;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
-#control_room_icon {
-  width: 25px;
-  margin: 0px 5px;
-  /* background-color: var(--header_color); */
-  /* width: 20px; */
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
-#control_room_title {
-  display: inline-block;
-  width: 100%;
-  /* height: 20px; */
-  font-size: 1.2rem;
-  margin: 10px 0px;
-  color: var(--header_color);
-  /* background-color: var(--dark_blue); */
+button {
+  cursor: pointer;
 }
 
-#control_room_body {
-  display: flex;
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-.lsl_and_log {
-  width: 50%;
-  position: relative;
-  top: 20px;
+h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-/* NOTE this currently is not nice: -> a better solution would be to fix */
-/* the rest of the layout and have this element scroll */
-.module_tiles {
-  position: absolute;
-  overflow-y: auto;
-  left: 50%;
-  top: 60px;
-  right: 5px;
-  bottom: 0;
+.mono {
+  font-family: var(--font_mono);
 }
 
-#lsl_stream_tile,
-#log_stream_tile {
-  border: solid var(--bg_tile);
-  margin: 0rem 0.5rem 0.5rem 0.5rem;
-  height: 500px;
-  border-radius: 5px;
-}
-
-#lsl_streams_title,
-#logfile_title {
-  background-color: var(--bg_tile);
-  padding: 0.3rem;
-}
-#lsl_tile_header {
-  display: flex;
-  background-color: var(--bg_tile);
-  padding: 2px;
-}
-#log_stream_tile_header {
-  display: flex;
-  background-color: var(--bg_tile);
-  padding: 2px;
-}
-#lsl_title_icon {
-  width: 20px;
-}
-#logfile_title_icon {
-  width: 20px;
-}
-
-#logfile_title::before {
-  content: " ";
-  background-image: url("assets/images/log-file-format-svgrepo-com.svg");
-  filter: var(--filter_header_color);
-}
-
-#logfile_data {
-  height: 92%;
-  display: flex;
-  flex-direction: column-reverse;
-  overflow-y: auto;
-  padding: 0.3rem;
-  background-color: #121212;
-  color: #aaffaa;
-}
-#lsl_streams_list {
-  padding: 0.3rem;
-  color: var(--header_color);
-}
-#logfile_data P {
-  margin: 0.2rem;
-}
-#logfile_data .DEBUG {
-  color: var(--log_debug);
-}
-#logfile_data .INFO {
-  color: var(--log_info);
-}
-#logfile_data .WARN {
-  color: var(--log_warn);
-}
-#logfile_data .ERROR {
-  color: var(--log_error);
-}
-
-#lsl_streams_list P {
-  margin: 0.2rem;
-}
-
-.tile_header {
-  display: flex;
-  color: var(--lighter_gray);
-  padding: 0.3rem 0.3rem;
-  /* background-color: var(--dark_gray); */
-}
-
-.tile_header .module_name {
-  min-width: 300px;
-  width: 100%;
-}
-.tile_header .module_ip {
-  color: var(--lighter_gray);
-}
-.tile_header .module_port {
-  color: var(--lighter_gray);
-}
-.tile_header .module_type {
-  color: var(--lighter_gray);
-}
-
-.tile_header .module_ip::after {
-  content: ":";
-}
-.tile_header .module_port {
-  margin-right: 1rem;
-}
-
-.tile_header .module_type::before {
-  content: "(";
-}
-.tile_header .module_type::after {
-  content: ")";
-}
-.tile_header .module_control::before {
-  content: "(";
-}
-.tile_header .module_decoding::before {
-  content: "(";
-}
-.tile_header .module_io_data::before {
-  content: "(";
-}
-
-.tile_header {
-  color: var(--header_color);
-}
-
-.module_input {
-  width: 80%;
-}
-
-.module_tile {
-  /* border: solid var(--dark_gray); */
-  background-color: var(--bg_tile);
-  margin: 0rem 0rem 0.5rem 0rem;
-  padding: 0.2rem;
-  border-radius: 5px;
-}
-
-.pcomm_button_input_row {
-  margin: 1rem 1rem;
-}
-
-.pcomm_button {
-  min-width: 100px;
-  margin-right: 1rem;
+.spacer {
+  flex-grow: 1;
 }
 
 .hidden_div {
   display: none;
 }
 
-.valid_json_input {
-  background-color: var(--valid_json);
+.visually_hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.invalid_json_input {
-  background-color: var(--invalid_json);
-}
-
-.pcomm_button_input_row textarea {
-  width: 80%;
-  height: 1rem;
-}
-
-/* All interaction for the module check boxes */
-#module_server_check_boxes {
+/* ---------------------------------------------------------------- top bar */
+#header_row {
+  position: relative;
+  z-index: 10;
   display: flex;
-  margin: 5px 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 24px;
+  background-color: var(--bg_bar);
+  border-bottom: 1px solid #222631;
 }
 
-.module_check_box {
-  background-color: var(--module_not_ready);
-  width: 30px;
-  height: 30px;
-  margin: 0px 5px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.module_check_box:hover {
-  border: 2px solid var(--light_gray);
+.header_icon {
+  filter: var(--filter_brand);
 }
 
-.module_check_box:hover .module_meta {
+#control_room_icon {
+  width: 24px;
+  height: 24px;
+}
+
+#control_room_title {
+  font-size: 16px;
+}
+
+.brand_name {
+  font-weight: 600;
+}
+
+.brand_suffix {
+  color: var(--text_muted);
+}
+
+.chip {
+  font-size: 12px;
+  color: var(--text_muted);
+  background-color: #1a1e26;
+  border: 1px solid #262b35;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+/* ---------------------------------------------- module status and dropdown */
+#module_status {
+  position: relative;
+}
+
+.status_button {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: var(--radius_s);
+  border: 1px solid #262b35;
+  background: transparent;
+  color: var(--text_soft);
+  font-size: 13px;
+}
+
+.status_button:hover,
+.status_button.open {
+  background-color: var(--surface_raised);
+  border-color: #3a4152;
+}
+
+.chevron {
+  width: 8px;
+  height: 8px;
+  margin: 0 2px 3px 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.status_button.open .chevron {
+  margin-bottom: -3px;
+  transform: rotate(-135deg);
+}
+
+/* up and down differ in shape as well as color */
+.status_dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--down);
+}
+
+.status_dot.up {
+  border: 0;
+  background-color: var(--up);
+  box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.18);
+}
+
+.status_dot.partial {
+  border: 0;
+  background-color: var(--partial);
+}
+
+.module_dropdown {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 420px;
+  max-width: calc(100vw - 48px);
+  padding: 8px;
+  background-color: #181b23;
+  border: 1px solid var(--border_strong);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.module_dropdown.open {
   display: block;
 }
 
-.module_meta {
+.dropdown_header {
+  display: flex;
+  align-items: center;
+  padding: 4px 4px 8px 8px;
+}
+
+.dropdown_title {
+  font-weight: 600;
+}
+
+.icon_button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text_muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.icon_button:hover {
+  background-color: var(--surface_raised);
+  color: var(--text);
+}
+
+.module_row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.module_row_text {
+  flex: 1;
+  min-width: 0;
+}
+
+.module_row_name {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.module_row_addr {
+  font-size: 12px;
+  color: var(--text_faint);
+}
+
+.badge {
+  font-size: 11px;
+  color: var(--text_soft);
+  background-color: #232835;
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.module_row_status {
+  width: 44px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--down);
+}
+
+.module_row:has(.status_dot.up) .module_row_status {
+  color: var(--up);
+}
+
+/* ----------------------------------------------------------------- layout */
+.cr_body {
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.cr_column {
+  flex: 1 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.tile {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tile_header_row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tile_subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text_muted);
+}
+
+.tile_meta {
+  font-size: 12px;
+  color: var(--text_faint);
+}
+
+/* -------------------------------------------------------------------- log */
+.chip_group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip_option {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border_strong);
+  border-radius: 999px;
+  color: var(--text_soft);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chip_option:has(.chip_input:checked) {
+  background-color: #262b36;
+  border-color: #3a4152;
+  color: var(--text);
+}
+
+.chip_option:has(.chip_input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* keep the radio input for keyboard and screen readers, but hide it */
+.chip_input {
   position: absolute;
-  top: 25%;
-  left: 25%;
-  width: 50%;
-  background-color: inherit;
-  padding: 2rem;
-  z-index: 2;
-  display: None;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
 }
 
-.running_module_check_box {
-  background-color: var(--module_ready);
+.search_input {
+  min-height: 32px;
+  width: 120px;
+  padding: 0 10px;
+  background-color: var(--field);
+  border: 1px solid var(--border_strong);
+  border-radius: var(--radius_s);
+  font-size: 12px;
 }
 
-#macros_div .module_name {
-  color: var(--light_blue);
+#logfile_data {
+  height: clamp(320px, 55vh, 720px);
+  overflow-y: auto;
+  /* newest line at the bottom, scroll position sticks to it */
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 8px 12px;
+  background-color: var(--log_bg);
+  border: 1px solid #1f232d;
+  border-radius: var(--radius_s);
+  font-size: 12px;
+}
+
+/* One text node per line, columns aligned by padding in the monospace
+ * font. Wrapped lines are indented to the message column (37 characters:
+ * time, level and source plus their separating spaces).
+ */
+.log_line {
+  padding: 2px 0 2px 37ch;
+  text-indent: -37ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #d5d9e0;
+}
+
+.log_line.DEBUG {
+  color: var(--log_debug);
+}
+.log_line.WARNING {
+  color: var(--log_warn);
+}
+.log_line.ERROR {
+  color: var(--log_error);
+}
+
+.log_empty {
+  padding-left: 0;
+  text-indent: 0;
+  color: var(--text_muted);
+}
+
+/* ------------------------------------------------------------ lsl streams */
+.table_scroll {
+  overflow-x: auto;
+}
+
+.data_table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.data_table th,
+.data_table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.data_table thead th {
+  color: var(--text_faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.data_table tbody th {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.data_table tbody td {
+  color: var(--text_soft);
+}
+
+.data_table tbody tr:last-child th,
+.data_table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data_table .num {
+  text-align: right;
+}
+
+.table_empty {
+  color: var(--text_muted);
+}
+
+/* ----------------------------------------------------------------- macros */
+.macro_row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background-color: var(--surface_inset);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.macro_row_top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.macro_button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius_s);
+  background-color: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.macro_button:hover {
+  background-color: var(--accent_hover);
+}
+
+.macro_details {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text_muted);
+}
+
+.step_chip {
+  font-size: 12px;
+  color: var(--text_soft);
+  background-color: var(--surface_raised);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+/* ------------------------------------------------------- module commands */
+.section_title {
+  margin-bottom: 12px;
+}
+
+.module_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.module_tile_header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.module_name {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.module_note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text_muted);
+}
+
+.pcomm_button_input_row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.pcomm_button {
+  min-height: 40px;
+  min-width: 84px;
+  padding: 0 12px;
+  border: 1px solid var(--border_strong);
+  border-radius: var(--radius_s);
+  background-color: var(--surface_raised);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.pcomm_button:hover {
+  background-color: #262b36;
+}
+
+/* ------------------------------------------------------ payload textareas */
+/* Styled by location, as the json validation callback replaces the
+ * className of the textareas with valid_json_input / invalid_json_input.
+ * Resizable like the browser default, vertically only, as the boxes
+ * already span the full width of their tile.
+ */
+.macro_row textarea,
+.pcomm_button_input_row textarea {
+  min-width: 0;
+  height: 40px;
+  min-height: 40px;
+  padding: 10px 12px;
+  background-color: var(--field);
+  color: var(--text);
+  border: 1px solid var(--border_strong);
+  border-radius: var(--radius_s);
+  font-family: var(--font_mono);
+  font-size: 13px;
+  line-height: 18px;
+  resize: vertical;
+}
+
+.macro_row textarea {
+  width: 100%;
+  height: 64px;
+}
+
+.pcomm_button_input_row textarea {
+  flex: 1;
+}
+
+textarea.valid_json_input {
+  border-color: var(--up);
+}
+
+textarea.invalid_json_input {
+  border-color: var(--down);
+  box-shadow: 0 0 0 1px var(--down);
+}
+
+textarea::placeholder,
+input::placeholder {
+  color: #6f7787;
 }
