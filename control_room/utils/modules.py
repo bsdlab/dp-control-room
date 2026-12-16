@@ -132,6 +132,27 @@ class ControlRoomModuleConnectionConnectOnly(ControlRoomModuleConnection):
         return True
 
 
+# Value of the `type` key which marks a module as spawn only
+SPAWN_ONLY_TYPE = "spawn_only"
+
+
+@dataclass
+class ControlRoomModuleSpawnOnly(ControlRoomModuleConnection):
+    """Module whose process is only spawned and terminated with the control room.
+
+    No connection is created for these modules. They therefore expose no
+    pcomms, and their up state is derived from the process itself instead of
+    the `UP` command.
+    """
+
+    def get_pcommands(self) -> None:
+        self.pcomms = []
+
+    def is_up(self, timeout_s: float = 0.1) -> bool:
+        process = getattr(self.launcher, "process", None)
+        return process is not None and process.poll() is None
+
+
 def _resolve_cfg_path(path_value: str, cfg_file: Path) -> Path:
     path = Path(path_value).expanduser()
     if path.is_absolute():
@@ -171,6 +192,16 @@ def initialize_modules(
     for module_key, module_cfg in modules:
         module_kind = _get_required_field(module_cfg, "kind").strip().lower()
         name = module_key  # for now always keep this equal to the key -> potentially allow for an overwrite later after checking that there is not interference with callbacks
+
+        # Only `spawn_only` has a meaning for `type`. Other values are ignored,
+        # as legacy configs used `type` as free form meta information.
+        module_type = str(module_cfg.get("type", "")).strip().lower()
+        spawn_only = module_type == SPAWN_ONLY_TYPE
+        if spawn_only and module_kind == "conn_only":
+            raise ValueError(
+                f"modules.{module_key} cannot be both a connection only module "
+                f"and of type='{SPAWN_ONLY_TYPE}'."
+            )
 
         if module_kind == "python":
             entry_point = str(module_cfg.get("custom_entry_point", "api.server"))
@@ -230,7 +261,14 @@ def initialize_modules(
         # ip and port.
         conn_ip = module_cfg.get("ip", None)
         conn_port = module_cfg.get("port", None)
-        if conn_ip is not None and conn_port is not None:
+        if spawn_only:
+            if conn_ip is not None or conn_port is not None:
+                logger.warning(
+                    f"modules.{module_key} is of type='{SPAWN_ONLY_TYPE}', no "
+                    "connection is created and 'ip'/'port' are not used to connect."
+                )
+            communicator = None
+        elif conn_ip is not None and conn_port is not None:
             connection_cfg = module_cfg
             ip = str(conn_ip)
             port = int(conn_port)
@@ -248,18 +286,28 @@ def initialize_modules(
             conn_ip is not None and conn_port is None
         ):
             raise ValueError(
-                f"If either 'ip' or 'port' is set, both must be set. Got {ip=}, {port=}."  # type: ignore
+                f"If either 'ip' or 'port' is set, both must be set. Got {conn_ip=}, {conn_port=}."
             )
         else:
             raise ValueError(
                 f"Unsupported connection type for modules.{module_key}. "
-                "Currently only 'socket' connection is supported."
+                "Currently only 'socket' connection is supported: set 'ip' and "
+                f"'port', or set type='{SPAWN_ONLY_TYPE}' to only manage the "
+                "process lifetime without a connection."
             )
 
         cfg_pcomms = module_cfg.get("pcomms", None)
         # to use default values is provided in the config
 
-        if module_kind == "conn_only":
+        if spawn_only:
+            connection = ControlRoomModuleSpawnOnly(
+                name=name,
+                launcher=launcher,
+                communicator=None,
+                pcomms_defaults=cfg_pcomms,
+            )
+
+        elif module_kind == "conn_only":
             connection = ControlRoomModuleConnectionConnectOnly(
                 name=name,
                 launcher=launcher,

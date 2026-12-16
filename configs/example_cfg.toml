@@ -20,6 +20,8 @@
 #       - args: passed to exe/python modules as command line args
 #       - kwargs: passed to python module as --key=value
 #       - python_executable: A specific python instance to launch the module with
+#       - type = 'spawn_only': only start/stop the process, no connection is
+#         created and ip/port are not required
 #
 # 6 Define macros (optional)
 #       - Macro commands allow you to execute certain commands directly 
@@ -59,6 +61,14 @@ port = 8081
 # # args = ['--some-flag']                         # optional, command line args
 # ip = '127.0.0.1'
 # port = 8082
+
+
+# Example of a spawn only module - the process lifetime is managed by the
+# control room, but no connection is created (works for kind='python' too)
+# [modules.my-helper-tool]
+# kind = 'exe'
+# type = 'spawn_only'
+# path = 'C:/tools/my_helper_tool.exe'
 
 
 [macros]

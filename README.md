@@ -106,6 +106,23 @@ ip = '127.0.0.1'
 port = 8082
 ```
 
+#### Spawn only modules
+
+Set `type = 'spawn_only'` for processes which the control room should only start and stop, without creating any connection to them. This works for both `kind = 'python'` and `kind = 'exe'`. The process is launched together with the other modules and terminated when the control room is closed.
+
+```toml
+[modules.my-helper-tool]
+kind = 'exe'
+type = 'spawn_only'
+path = 'C:/tools/my_helper_tool.exe'
+# args = ['--some-flag']
+```
+
+- No `ip`/`port` is needed. If they are set anyway, they are not used for a connection (for python modules they are still passed as `--ip`/`--port` to the process).
+- Spawn only modules expose no commands in the GUI and cannot be the target of macros or callbacks.
+- The status indicator in the GUI shows whether the process is still running.
+- Any other value for `type` is ignored, as legacy configs used `type` as free form meta information.
+
 _Note_ - there is no need to specify the commands a module is capable of doing. The control_room module will ask each other individual module for its capabilities by sending a `GET_PCOMMS` command to their servers, which on default will return all commands a module is capable of performing.
 
 ### Macros
