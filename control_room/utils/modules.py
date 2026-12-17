@@ -51,6 +51,17 @@ class ControlRoomModuleConnection(ModuleConnection):
         return [pc for pc in self.pcomms if pc not in GUI_HIDDEN_PCOMMS]
 
     def get_pcommands(self) -> None:
+        """Populate `self.pcomms`.
+
+        PCOMMS defined in the config (`[modules.<name>.pcomms]`) take
+        precedence. This allows modules which do not implement `GET_PCOMMS`
+        (e.g. compiled `kind='exe'` modules) to expose their commands in the
+        GUI. Only if no PCOMMS are configured, the module server is queried.
+        """
+        if self.pcomms_defaults:
+            self.pcomms = list(self.pcomms_defaults.keys())
+            return
+
         try:
             if not self.communicator:
                 logger.warning(
@@ -126,7 +137,7 @@ class ControlRoomModuleConnection(ModuleConnection):
 @dataclass
 class ControlRoomModuleConnectionConnectOnly(ControlRoomModuleConnection):
     def get_pcommands(self):
-        self.pcomms = list(self.pcomms_defaults.keys())
+        self.pcomms = list((self.pcomms_defaults or {}).keys())
 
     def is_up(self, timeout_s: float = 2):
         return True

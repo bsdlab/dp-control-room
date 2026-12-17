@@ -2,8 +2,6 @@ import json
 
 from dash import dcc, html
 
-from control_room.callbacks import is_ao_module
-
 # from control_room.utils.logging import logger
 from control_room.utils.logserver import logfile as log_file_path
 from control_room.utils.modules import ControlRoomModuleConnection
@@ -317,9 +315,10 @@ def get_pcomm_button_input_pair(
     Create pairs of buttons and inputs for each pcommand
     """
     # logger.debug(f"Building button input for {pcomm_name=} {mod_name=}")
-    defaults = ""
-    if is_ao_module(mod_name):
-        defaults = conn.pcomms_defaults[pcomm_name]
+    defaults = (conn.pcomms_defaults or {}).get(pcomm_name, "")
+    if not isinstance(defaults, str):
+        # e.g. a toml table -> show as json in the input field
+        defaults = json.dumps(defaults)
 
     return html.Div(
         id=f"{mod_name}|{pcomm_name}|button_input_div",

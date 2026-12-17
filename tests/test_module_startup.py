@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from control_room.utils.modules import initialize_modules
+
 
 TEST_CFG_PATH = Path("./tests/resources/test_cfg.toml")
 
@@ -125,3 +127,44 @@ def test_run_control_room():
             except Exception as e:
                 print(f"Log server at 127.0.0.1:{log_port} is confirmed shut down.")
                 raise e
+
+
+def test_exe_module_uses_pcomms_from_config(tmp_path):
+    """PCOMMS configured for an exe module must show up in the GUI without
+    the module server being queried for them (e.g. dp-ao-communication)."""
+    from control_room.gui.layout import get_module_tile_layout
+
+    exe = tmp_path / "ao_comm.exe"
+    exe.touch()  # the launcher only checks for existence, nothing is started
+
+    cfg = {
+        "modules": {
+            "dp-ao-communication": {
+                "kind": "exe",
+                "path": str(exe),
+                "ip": "127.0.0.1",
+                "port": 65111,
+                "max_connect_retries": 0,
+                "pcomms": {
+                    "STARTREC": "",
+                    "SETPATH": '{"path": "C:\\\\data"}',
+                    "STIMULATE": {"amp": 1.5},
+                },
+            }
+        }
+    }
+    conn = initialize_modules(cfg, tmp_path / "cfg.toml")[0]
+    conn.get_pcommands()  # as in main.py after launching
+
+    assert conn.gui_pcomms == ["STARTREC", "SETPATH", "STIMULATE"]
+
+    tile = get_module_tile_layout(conn)
+    inputs = {
+        row.children[0].children: row.children[1].value
+        for row in tile.children[1].children
+    }
+    assert inputs == {
+        "STARTREC": "",
+        "SETPATH": '{"path": "C:\\\\data"}',
+        "STIMULATE": '{"amp": 1.5}',
+    }
